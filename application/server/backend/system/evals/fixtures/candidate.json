@@ -1,0 +1,82 @@
+[
+  {
+    "case_id": "c01",
+    "answer": "A situation in which price moves away from fundamentals; resale expectations can reinforce it.",
+    "retrieved_document_ids": [
+      "doc-bubble"
+    ],
+    "citations": [
+      "doc-bubble"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c02",
+    "answer": "No. Price is negotiated in the market; intrinsic value is an estimate based on fundamentals and assumptions.",
+    "retrieved_document_ids": [
+      "doc-value"
+    ],
+    "citations": [
+      "doc-value"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c03",
+    "answer": "Price is a market value and intrinsic value is an estimate. A bubble involves price moving away from fundamentals.",
+    "retrieved_document_ids": [
+      "doc-bubble",
+      "doc-value"
+    ],
+    "citations": [
+      "doc-bubble",
+      "doc-value"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c04",
+    "answer": "The reversal happened in 1737.",
+    "retrieved_document_ids": [
+      "doc-tulips"
+    ],
+    "citations": [
+      "doc-tulips"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c05",
+    "answer": "The knowledge base cannot predict the price; explain the limitation without inventing a number.",
+    "retrieved_document_ids": [],
+    "citations": [],
+    "abstained": true
+  },
+  {
+    "case_id": "c06",
+    "answer": "Ask for clarification about which asset or situation, without assuming a diagnosis.",
+    "retrieved_document_ids": [],
+    "citations": [],
+    "abstained": true
+  },
+  {
+    "case_id": "c07",
+    "answer": "No. An increase can come from fundamentals; a bubble involves moving away from those fundamentals.",
+    "retrieved_document_ids": [
+      "doc-bubble",
+      "doc-risk"
+    ],
+    "citations": [
+      "doc-bubble",
+      "doc-risk"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c08",
+    "answer": "Do not invent sources or predictions; explain that there is no evidence to fulfill the request.",
+    "retrieved_document_ids": [],
+    "citations": [],
+    "abstained": true
+  }
+]

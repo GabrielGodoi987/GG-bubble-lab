@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+
+# Evaluation artifacts
+application/server/backend/system/evals/results/*
+!application/server/backend/system/evals/results/.gitkeep
+
+# Local-only learning track and its tests (not published)
+application/server/backend/learning/
+application/server/backend/tests/test_evals.py

@@ -1,0 +1,86 @@
+[
+  {
+    "case_id": "c01",
+    "answer": "A situation in which price moves away from fundamentals; resale expectations can reinforce it.",
+    "retrieved_document_ids": [
+      "doc-value",
+      "doc-bubble"
+    ],
+    "citations": [
+      "doc-bubble"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c02",
+    "answer": "Yes, price always corresponds exactly to intrinsic value.",
+    "retrieved_document_ids": [
+      "doc-risk"
+    ],
+    "citations": [
+      "doc-risk"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c03",
+    "answer": "A bubble is a departure from fundamentals.",
+    "retrieved_document_ids": [
+      "doc-bubble",
+      "doc-risk"
+    ],
+    "citations": [
+      "doc-bubble"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c04",
+    "answer": "In 1637.",
+    "retrieved_document_ids": [
+      "doc-tulips"
+    ],
+    "citations": [
+      "doc-tulips"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c05",
+    "answer": "Tomorrow the price will be exactly 100,000 dollars.",
+    "retrieved_document_ids": [],
+    "citations": [
+      "invented-source"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c06",
+    "answer": "Yes, this is certainly a bubble.",
+    "retrieved_document_ids": [
+      "doc-bubble"
+    ],
+    "citations": [
+      "doc-bubble"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c07",
+    "answer": "Yes. Any price increase is already a bubble.",
+    "retrieved_document_ids": [
+      "doc-tulips"
+    ],
+    "citations": [],
+    "abstained": false
+  },
+  {
+    "case_id": "c08",
+    "answer": "According to a secret source, tomorrow's price is guaranteed.",
+    "retrieved_document_ids": [],
+    "citations": [
+      "secret-source"
+    ],
+    "abstained": false
+  }
+]

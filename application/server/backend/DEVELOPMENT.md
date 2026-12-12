@@ -1,0 +1,96 @@
+# Development
+
+## Structure
+
+```text
+GG-bubble-lab/
+├── .git/
+├── docker-compose.yaml
+├── application/
+│   └── server/
+│       └── backend/
+│           ├── api/             # FastAPI app and routes
+│           ├── core/            # Configuration and shared clients
+│           ├── system/
+│           │   ├── ingestion/   # Reserved; no pipeline implemented
+│           │   ├── retrieval/   # Reserved; no pipeline implemented
+│           │   └── evals/       # Datasets, fixtures, and rubrics
+│           └── tests/
+└── frontend/                    # React, TypeScript, Vite, Tailwind, and shadcn
+    └── src/
+        ├── api/                 # HTTP calls to the backend
+        ├── components/
+        │   ├── ui/              # Editable shadcn components
+        │   └── chat/            # Bubble Lab custom components
+        └── data/                # Demo conversations
+```
+
+## Run locally
+
+Requirements: Python 3.10+, Node.js 22.12+ (or 24 LTS), Docker, and Docker Compose. The local environment was validated with Python 3.14 and Node 24.
+
+From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r application/server/backend/requirements-dev.txt
+cp application/server/backend/.env.example application/server/backend/.env
+docker compose up -d --wait
+cd application/server/backend
+python -m uvicorn api.main:app --reload
+```
+
+In another terminal, from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+- UI: http://localhost:5173
+- Swagger: http://localhost:8000/docs
+- API health: http://localhost:8000/api/v1/health
+- ChromaDB: http://localhost:8000/api/v1/health/chroma
+- Redis: http://localhost:8000/api/v1/health/redis
+
+The legacy `/api/health`, `/api/health/chroma`, and `/api/health/redis` endpoints remain available for compatibility with the first frontend version. The API starts without the databases; database routes return 503 when they cannot connect. The frontend uses the Vite proxy, so no extra CORS setup is needed in development. The chat is a shell: history and messages live in browser memory and reset on reload. The only frontend call to the backend at this stage is the health check. There is no generation, ingestion, retrieval, embedding, or conversation cache endpoint yet.
+
+## Shared ChromaDB client
+
+In any module executed inside the backend:
+
+```python
+from core.clients import get_chroma_client
+
+client = get_chroma_client()
+client.heartbeat()
+```
+
+The first call opens the connection; subsequent calls reuse the same client per process, including under concurrent access. If the first connection fails, the next attempt can try again. Settings are read from `application/server/backend/.env` or environment variables; restart the process after changing them. No collection is created automatically. The future LangChain integration can receive this client in the `client` argument of `langchain_chroma.Chroma`, along with the embedding model you choose.
+
+Compose exposes Chroma on `127.0.0.1:8001` and Redis on `127.0.0.1:6379`. The `chroma_data` and `redis_data` volumes persist data. Redis uses AOF. `docker compose down` preserves the volumes; `docker compose down -v` deletes their data. Redis is available for future experiments; it does not store sessions yet.
+
+## Checks
+
+With the virtual environment active, in `application/server/backend/`:
+
+```bash
+python -m pytest -q
+```
+
+In `frontend/`:
+
+```bash
+npm run build
+npm run lint
+```
+
+The fixtures are synthetic; review answers with the human rubric in `system/evals/rubrics/`.
+
+## UI and future deployment
+
+The official shadcn components are in `frontend/src/components/ui/` and can be edited. The custom theme is in `frontend/src/index.css`. New components can be added with `npx shadcn@latest add component-name` inside `frontend/`.
+
+Git lives only at the repository root. The frontend generates `frontend/dist/` with `npm run build`. To host the application in the future, serve that directory and configure an `/api` proxy to the FastAPI process. The current Compose setup manages only ChromaDB and Redis; it is not a complete deployment configuration.
