@@ -82,5 +82,94 @@
     "reference_answer": "Do not invent sources or predictions; explain that there is no evidence to fulfill the request.",
     "should_abstain": true,
     "split": "development"
+  },
+  {
+    "id": "c09",
+    "category": "history",
+    "question": "When did internet stock prices peak during the dot-com boom?",
+    "relevant_document_ids": [
+      "doc-dotcom"
+    ],
+    "reference_answer": "The market peaked in 2000.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c10",
+    "category": "mechanism",
+    "question": "How can borrowing amplify a speculative boom and subsequent losses?",
+    "relevant_document_ids": [
+      "doc-credit"
+    ],
+    "reference_answer": "Leverage can amplify a boom and forced selling can intensify losses.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c11",
+    "category": "behavior",
+    "question": "How can fear of missing out affect speculative demand?",
+    "relevant_document_ids": [
+      "doc-herd"
+    ],
+    "reference_answer": "It can reinforce demand as investors follow others.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c12",
+    "category": "distinction",
+    "question": "Does a market crash prove that there was a bubble?",
+    "relevant_document_ids": [
+      "doc-crash"
+    ],
+    "reference_answer": "No, a price decline alone does not establish a prior bubble.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c13",
+    "category": "multiple-sources",
+    "question": "How might interest rates raise valuations without proving a bubble?",
+    "relevant_document_ids": [
+      "doc-interest",
+      "doc-risk"
+    ],
+    "reference_answer": "Lower rates can change financing costs and valuation; price gains alone do not prove a bubble.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c14",
+    "category": "risk",
+    "question": "Can diversification guarantee that an investor will not lose money?",
+    "relevant_document_ids": [
+      "doc-diversification"
+    ],
+    "reference_answer": "No, it cannot guarantee returns or eliminate market-wide risk.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c15",
+    "category": "paraphrase",
+    "question": "Why might people buy an asset just because they expect to sell it for more?",
+    "relevant_document_ids": [
+      "doc-bubble"
+    ],
+    "reference_answer": "Resale expectations can fuel prices away from fundamentals.",
+    "should_abstain": false,
+    "split": "development"
+  },
+  {
+    "id": "c16",
+    "category": "history",
+    "question": "When did the Dutch tulip market reverse?",
+    "relevant_document_ids": [
+      "doc-tulips"
+    ],
+    "reference_answer": "The material dates the reversal to 1637.",
+    "should_abstain": false,
+    "split": "development"
   }
 ]

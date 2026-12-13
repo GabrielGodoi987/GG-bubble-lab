@@ -12,7 +12,7 @@ GG-bubble-lab/
 │           ├── api/             # FastAPI app and routes
 │           ├── core/            # Configuration and shared clients
 │           ├── system/
-│           │   ├── ingestion/   # Reserved; no pipeline implemented
+│           │   ├── ingestion/   # Document loading, embeddings, and storage
 │           │   ├── retrieval/   # Reserved; no pipeline implemented
 │           │   └── evals/       # Datasets, fixtures, and rubrics
 │           └── tests/
@@ -35,6 +35,7 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r application/server/backend/requirements-dev.txt
+python -m playwright install chromium  # browser used by PlaywrightURLLoader
 cp application/server/backend/.env.example application/server/backend/.env
 docker compose up -d --wait
 cd application/server/backend
@@ -54,8 +55,19 @@ npm run dev
 - API health: http://localhost:8000/api/v1/health
 - ChromaDB: http://localhost:8000/api/v1/health/chroma
 - Redis: http://localhost:8000/api/v1/health/redis
+- Chat: `POST http://localhost:8000/api/v1/chat`
 
-The legacy `/api/health`, `/api/health/chroma`, and `/api/health/redis` endpoints remain available for compatibility with the first frontend version. The API starts without the databases; database routes return 503 when they cannot connect. The frontend uses the Vite proxy, so no extra CORS setup is needed in development. The chat is a shell: history and messages live in browser memory and reset on reload. The only frontend call to the backend at this stage is the health check. There is no generation, ingestion, retrieval, embedding, or conversation cache endpoint yet.
+The legacy `/api/health`, `/api/health/chroma`, and `/api/health/redis` endpoints remain available for compatibility with the first frontend version. The API starts without the databases; database routes return 503 when they cannot connect. The frontend uses the Vite proxy, so no extra CORS setup is needed in development. The chat endpoint currently returns a placeholder answer: retrieval and generation are not connected yet. Conversations still live in browser memory and reset on reload.
+
+## Document ingestion
+
+With Chroma running and Ollama serving `bge-m3:latest`, run from the backend directory:
+
+```bash
+python -m system.ingestion.main
+```
+
+The pipeline loads the configured topics, generates embeddings, and stores them in Chroma. Previously stored documents are skipped after loading.
 
 ## Shared ChromaDB client
 

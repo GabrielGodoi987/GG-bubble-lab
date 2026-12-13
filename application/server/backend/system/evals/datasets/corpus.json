@@ -14,5 +14,29 @@
   {
     "id": "doc-risk",
     "text": "A price increase alone does not prove a bubble. Changes in fundamentals can also move prices. This material cannot predict future quotes or reversal dates."
+  },
+  {
+    "id": "doc-dotcom",
+    "text": "During the dot-com bubble, enthusiasm for internet companies drove a steep rise in technology stock prices in the late 1990s. Many shares fell sharply after the market peaked in 2000."
+  },
+  {
+    "id": "doc-credit",
+    "text": "Easy credit and leverage can amplify an asset boom. Borrowers using debt may be forced to sell when prices fall, intensifying losses and downward pressure."
+  },
+  {
+    "id": "doc-herd",
+    "text": "Herd behavior occurs when investors follow others rather than making independent assessments. Fear of missing out can reinforce speculative demand."
+  },
+  {
+    "id": "doc-interest",
+    "text": "Interest rates affect financing costs and the present value of future cash flows. A lower rate can raise asset valuations without by itself proving that a bubble exists."
+  },
+  {
+    "id": "doc-crash",
+    "text": "A market crash is a sudden large decline in prices. A crash may follow a bubble, but a price decline alone does not establish whether an earlier price was a bubble."
+  },
+  {
+    "id": "doc-diversification",
+    "text": "Diversification spreads investments across assets to reduce exposure to a single holding. It cannot guarantee returns or eliminate market-wide risk."
   }
 ]
