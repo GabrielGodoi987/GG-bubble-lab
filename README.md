@@ -1,3 +1,103 @@
-# GG-bubble-lab
+![Bubble Lab — RAG evaluation with economic bubbles](assets/bubble-lab-banner.png)
 
-After setup, run `python3 dev.py` from the repository root to start the frontend and backend together. See [development instructions](application/server/backend/DEVELOPMENT.md) for dependencies and services.
+# Bubble Lab
+
+Bubble Lab is a local RAG playground for learning about economic bubbles and testing how well a model answers from retrieved evidence. It separates two questions: **did retrieval find useful passages, and did the answer stay within what those passages support?**
+
+## How it works
+
+```text
+Configured sources → LangChain ingestion → BGE-M3 embeddings → ChromaDB
+Question → retrieve passages → Qwen via Ollama → answer + retrieved sources
+```
+
+- **Backend:** Python, FastAPI, LangChain, ChromaDB and Ollama.
+- **Frontend:** React, TypeScript and Vite.
+- **Local services:** Docker Compose runs ChromaDB and Redis. Redis does not store chat sessions.
+- **Evaluation:** A labeled synthetic dataset for retrieval, plus fixtures and a human-review rubric for answers.
+
+## Run locally
+
+**Prerequisites:** Python 3.10+, Node.js 22.12+ (or Node 24 LTS), Docker with Compose, and Ollama. Run the commands from the repository root unless noted.
+
+### 1. Set up the backend
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r application/server/backend/requirements-dev.txt
+python -m playwright install chromium
+cp -n application/server/backend/.env.example application/server/backend/.env
+```
+
+The virtual environment holds the Python dependencies. Playwright's Chromium is used by the web-page loader. The last command copies the local configuration template without overwriting an existing `.env`.
+
+### 2. Start ChromaDB and Redis
+
+```bash
+docker compose up -d --wait
+docker compose ps
+```
+
+| Service | Host address | Purpose |
+| --- | --- | --- |
+| ChromaDB | `http://127.0.0.1:8001` | Stores document chunks and vectors. Port `8001` on the host maps to `8000` inside the container. |
+| Redis | `127.0.0.1:6379` | Local Redis service; not used for chat persistence. |
+
+ChromaDB uses the `chroma_data` Docker volume, so stopping the containers does not remove the index. FastAPI uses host port `8000`, separate from ChromaDB's host port.
+
+### 3. Start Ollama and download the models
+
+With Ollama running locally at `http://127.0.0.1:11434`:
+
+```bash
+ollama pull bge-m3:latest
+ollama pull qwen2.5:1.5b
+```
+
+**BGE-M3** embeds documents and questions for retrieval. **Qwen** generates answers from the retrieved passages. These are the defaults in `.env.example`.
+
+### 4. Ingest and index documents
+
+With the virtual environment active and ChromaDB and Ollama running:
+
+```bash
+(cd application/server/backend && python -m system.ingestion.main)
+```
+
+This runs the ingestion pipeline: it loads the configured sources, splits the documents into chunks, generates embeddings and stores the chunks and vectors in ChromaDB. Run it before asking the app to search a fresh index.
+
+### 5. Start the web app
+
+```bash
+(cd frontend && npm ci)
+python3 dev.py
+```
+
+`npm ci` installs the locked frontend dependencies. `dev.py` starts FastAPI and Vite together; it does not start Docker or Ollama.
+
+- Chat UI: [localhost:5173](http://localhost:5173)
+- FastAPI / Swagger: [localhost:8000/docs](http://localhost:8000/docs)
+- ChromaDB connection check: [localhost:8000/api/v1/health/chroma](http://localhost:8000/api/v1/health/chroma)
+
+See [Development](application/server/backend/DEVELOPMENT.md) for settings, health checks and separate server commands.
+
+## Inspect retrieval and answers
+
+With the virtual environment active, run these from `application/server/backend/`:
+
+| Goal | Command |
+| --- | --- |
+| Inspect retrieved passages, source URLs and scores | `python -m system.retrieval.main` |
+| Generate an answer with retrieved context in the terminal | `python -m system.generation.main` |
+| Run the synthetic retrieval evaluation | `python -m system.evals.retrieval --output system/evals/results/retrieval.json` |
+| Run backend tests | `python -m pytest -q` |
+
+The retrieval evaluation reports Hit@k, Recall@k and MRR@k on a synthetic dataset. These metrics do not measure answer quality or establish performance on the Wikipedia corpus. See the [evaluation notes](application/server/backend/system/evals/README.md).
+
+## References
+
+- [LangChain Python documentation](https://docs.langchain.com/oss/python/langchain/overview): document loading and RAG integrations.
+- [Chroma documentation](https://docs.trychroma.com/docs/overview/introduction): vector storage and retrieval.
+- [Ollama documentation](https://docs.ollama.com/): running embedding and chat models locally.
+- [TIC em Trilhas](https://ticemtrilhas.org.br/) and [vnt/school](https://www.venturus.org.br/venturus/vnt-school): learning resources that informed this project.
