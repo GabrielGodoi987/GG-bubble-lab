@@ -82,5 +82,94 @@
       "secret-source"
     ],
     "abstained": false
+  },
+  {
+    "case_id": "c09",
+    "answer": "Internet stock prices peaked in 2000.",
+    "retrieved_document_ids": [
+      "doc-dotcom"
+    ],
+    "citations": [
+      "doc-dotcom"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c10",
+    "answer": "Borrowing can amplify a boom, and forced selling can intensify losses.",
+    "retrieved_document_ids": [
+      "doc-credit"
+    ],
+    "citations": [
+      "doc-credit"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c11",
+    "answer": "Fear of missing out can reinforce demand as investors follow others.",
+    "retrieved_document_ids": [
+      "doc-herd"
+    ],
+    "citations": [
+      "doc-herd"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c12",
+    "answer": "No, a price decline alone does not prove that there was a bubble.",
+    "retrieved_document_ids": [
+      "doc-crash"
+    ],
+    "citations": [
+      "doc-crash"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c13",
+    "answer": "Lower interest rates can change financing costs and valuations.",
+    "retrieved_document_ids": [
+      "doc-interest",
+      "doc-risk"
+    ],
+    "citations": [
+      "doc-interest"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c14",
+    "answer": "Diversification cannot guarantee returns or remove market-wide risk.",
+    "retrieved_document_ids": [
+      "doc-diversification"
+    ],
+    "citations": [
+      "doc-diversification"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c15",
+    "answer": "Resale expectations can push prices away from fundamentals.",
+    "retrieved_document_ids": [
+      "doc-bubble"
+    ],
+    "citations": [
+      "doc-bubble"
+    ],
+    "abstained": false
+  },
+  {
+    "case_id": "c16",
+    "answer": "The material dates the reversal to 1637.",
+    "retrieved_document_ids": [
+      "doc-tulips"
+    ],
+    "citations": [
+      "doc-tulips"
+    ],
+    "abstained": false
   }
 ]

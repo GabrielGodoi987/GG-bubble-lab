@@ -17,7 +17,9 @@ def main() -> None:
         return
     for index, result in enumerate(results, 1):
         print(f"\n{index}. ID: {result.id}")
-        print(f"Relevance score: {result.metadata['relevance_score']:.6f} | Threshold: {result.metadata['score_threshold']:.6f}")
+        print(
+            f"Relevance score: {result.metadata['relevance_score']:.6f} | Threshold: {result.metadata['score_threshold']:.6f}"
+        )
         print(f"Source: {result.metadata.get('source', 'not provided')}")
         print(result.page_content)
 

@@ -2,7 +2,6 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
-
 from system.retrieval.answer import answer_question
 
 logger = logging.getLogger(__name__)
@@ -33,4 +32,6 @@ def chat(request: ChatRequest) -> ChatResponse:
         return ChatResponse(answer=answer_question(request.question))
     except Exception as exc:
         logger.exception("Chat request failed while answering the question")
-        raise HTTPException(status_code=503, detail="The answer service is unavailable") from exc
+        raise HTTPException(
+            status_code=503, detail="The answer service is unavailable"
+        ) from exc

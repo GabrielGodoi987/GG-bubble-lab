@@ -1,11 +1,10 @@
 import logging
 
+from core.clients import get_chroma_client
+from core.config import get_settings
 from fastapi import APIRouter, HTTPException
 from redis import Redis
 from redis.exceptions import RedisError
-
-from core.clients import get_chroma_client
-from core.config import get_settings
 
 router = APIRouter(tags=["health"])
 logger = logging.getLogger(__name__)
