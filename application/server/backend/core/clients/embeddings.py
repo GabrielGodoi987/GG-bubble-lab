@@ -16,6 +16,10 @@ class EmbeddingModel:
         # Reject inputs beyond the model context instead of silently losing text.
         response = self.client.embed(model=self.model, input=texts, truncate=False)
         return response.embeddings
+    
+    def question_embedding(self, question: str) -> list[float]:
+        response = self.client.embed(model=self.model, input=[question], truncate=False)
+        return response.embeddings[0]
 
 
 @cache

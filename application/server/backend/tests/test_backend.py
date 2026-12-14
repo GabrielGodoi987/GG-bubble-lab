@@ -53,3 +53,28 @@ def test_health_routes_report_dependency_failures():
             response = client.get("/api/health/redis")
             assert response.status_code == 503
             assert response.json() == {"detail": "Redis unavailable"}
+
+
+def test_chat_route_returns_grounded_answer():
+    with TestClient(app) as client:
+        with patch("api.routes.chat.answer_question", return_value="An answer [1]") as answer:
+            response = client.post(
+                "/api/v1/chat", json={"question": "What is an economic bubble?"}
+            )
+        assert response.status_code == 200
+        assert response.json() == {"answer": "An answer [1]"}
+        answer.assert_called_once_with("What is an economic bubble?")
+
+
+def test_chat_route_handles_dependency_failure():
+    with TestClient(app) as client:
+        with patch("api.routes.chat.answer_question", side_effect=ConnectionError("private details")):
+            response = client.post("/api/v1/chat", json={"question": "What is a bubble?"})
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The answer service is unavailable"}
+
+
+def test_chat_route_rejects_blank_questions():
+    with TestClient(app) as client:
+        response = client.post("/api/v1/chat", json={"question": "   "})
+        assert response.status_code == 422

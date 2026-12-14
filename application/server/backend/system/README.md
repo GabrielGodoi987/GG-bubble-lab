@@ -1,8 +1,7 @@
-# RAG engine (reserved structure)
+# RAG engine
 
-- `ingestion/`: future reading, cleaning, chunking, and indexing.
+- `ingestion/`: Wikipedia topic list and document loading; chunking and indexing are not implemented yet.
 - `retrieval/`: future context search, reranking, and answer composition.
 - `evals/`: datasets, rubrics, and evaluation exercise results.
 
-No ingestion, retrieval, or answer generation is implemented at this stage.
-The shared client lives in `core.clients.get_chroma_client`.
+The API exposes `POST /api/v1/chat`, which currently returns a placeholder answer until RAG is connected. The shared Chroma client lives in `core.clients.get_chroma_client`.

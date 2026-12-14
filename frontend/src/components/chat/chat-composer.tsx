@@ -3,13 +3,13 @@ import { ArrowUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
-export function ChatComposer({ onSend }: { onSend: (content: string) => void }) {
+export function ChatComposer({ onSend, disabled = false }: { onSend: (content: string) => void, disabled?: boolean }) {
   const [value, setValue] = useState('')
 
   function submit(event?: FormEvent) {
     event?.preventDefault()
     const content = value.trim()
-    if (!content) return
+    if (!content || disabled) return
     onSend(content)
     setValue('')
   }
@@ -20,6 +20,7 @@ export function ChatComposer({ onSend }: { onSend: (content: string) => void }) 
       <Textarea
         id="chat-message"
         value={value}
+        disabled={disabled}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -30,10 +31,10 @@ export function ChatComposer({ onSend }: { onSend: (content: string) => void }) 
         placeholder="Type your question..."
         maxLength={4000}
         rows={1}
-        className="max-h-40 min-h-11 resize-none rounded-none border-0 bg-transparent px-2 py-2 text-lg leading-8 shadow-none placeholder:text-[#7793ac] focus-visible:ring-0 md:min-h-14 md:px-3 md:py-2.5 md:text-[27px] dark:bg-transparent"
+        className="max-h-40 min-h-11 resize-none rounded-none border-0 bg-transparent px-2 py-2 text-base leading-7 shadow-none placeholder:text-[#7793ac] focus-visible:ring-0 md:px-3 dark:bg-transparent"
       />
-      <Button type="submit" size="icon" disabled={!value.trim()} aria-label="Send message" className="size-11 shrink-0 rounded-[10px] bg-primary shadow-[inset_0_1px_5px_#ffffff26] disabled:opacity-60 md:size-14">
-        <ArrowUp className="size-7 md:size-8" strokeWidth={1.8} />
+      <Button type="submit" size="icon" disabled={disabled || !value.trim()} aria-label="Send message" className="size-10 shrink-0 rounded-[10px] bg-primary shadow-[inset_0_1px_5px_#ffffff26] disabled:opacity-60 md:size-11">
+        <ArrowUp className="size-6" strokeWidth={1.8} />
       </Button>
     </form>
   )

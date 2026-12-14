@@ -13,7 +13,7 @@ GG-bubble-lab/
 │           ├── core/            # Configuration and shared clients
 │           ├── system/
 │           │   ├── ingestion/   # Document loading, embeddings, and storage
-│           │   ├── retrieval/   # Reserved; no pipeline implemented
+│           │   ├── retrieval/   # Vector search over ingested chunks
 │           │   └── evals/       # Datasets, fixtures, and rubrics
 │           └── tests/
 └── frontend/                    # React, TypeScript, Vite, Tailwind, and shadcn
@@ -28,6 +28,8 @@ GG-bubble-lab/
 ## Run locally
 
 Requirements: Python 3.10+, Node.js 22.12+ (or 24 LTS), Docker, and Docker Compose. The local environment was validated with Python 3.14 and Node 24.
+
+After installing backend and frontend dependencies as described below, start both development servers from the repository root with `python3 dev.py`. Press Ctrl+C to stop both. Start Chroma and Redis separately with `docker compose up -d --wait`, and ensure Ollama is running with the configured models. The launcher does not start or stop those services.
 
 From the repository root:
 
@@ -57,7 +59,7 @@ npm run dev
 - Redis: http://localhost:8000/api/v1/health/redis
 - Chat: `POST http://localhost:8000/api/v1/chat`
 
-The legacy `/api/health`, `/api/health/chroma`, and `/api/health/redis` endpoints remain available for compatibility with the first frontend version. The API starts without the databases; database routes return 503 when they cannot connect. The frontend uses the Vite proxy, so no extra CORS setup is needed in development. The chat endpoint currently returns a placeholder answer: retrieval and generation are not connected yet. Conversations still live in browser memory and reset on reload.
+The legacy `/api/health`, `/api/health/chroma`, and `/api/health/redis` endpoints remain available for compatibility with the first frontend version. The API starts without the databases; database routes return 503 when they cannot connect. The frontend uses the Vite proxy, so no extra CORS setup is needed in development. The chat endpoint retrieves corpus passages and sends them to the configured Qwen model on Ollama. It requires Chroma, the configured embedding model, and Qwen; it does not retain conversation history. Conversations live in browser memory and reset on reload.
 
 ## Document ingestion
 
@@ -69,7 +71,29 @@ python -m system.ingestion.main
 
 The pipeline loads the configured topics, generates embeddings, and stores them in Chroma. Previously stored documents are skipped after loading.
 
+## Search ingested documents
+
+With Chroma and the configured Ollama embedding model running, execute from the backend directory:
+
+```bash
+python -m system.retrieval.main
+```
+
+Enter a question to see up to five chunks, their sources and cosine similarity scores. The existing collection uses L2 indexing, so the search scans its stored vectors and calculates cosine similarity exactly; this becomes slower as the collection grows. Use the same embedding model used for ingestion.
+
+## Test grounded answers
+
+With Chroma and the configured Ollama embedding and Qwen models running, execute from the backend directory:
+
+```bash
+python -m system.generation.main
+```
+
+Enter a question to generate an answer using retrieved corpus passages. The answer includes the retrieved sources. The command does not retain conversation history.
+
 ## Shared ChromaDB client
+
+All fields in `core/config.py` can be overridden through uppercase environment variables or the backend `.env` file. Defaults support local development; see `.env.example` for every available setting. Restart the backend after changes because settings and model clients are cached. `QWEN_MODEL` accepts any chat model available on the configured Ollama server. Hosted OpenAI models are not supported by the current Ollama-only clients and require a provider integration. Changing the embedding model requires reindexing documents; changing only the chat model does not.
 
 In any module executed inside the backend:
 

@@ -16,31 +16,31 @@ TOPICS = ["Economic bubble", "Tulip mania", "Dot-com bubble"]
 
 
 def main() -> None:
-    print("Carregando documentos...", flush=True)
+    print("Loading documents...", flush=True)
     documents = load_documents(TOPICS)
     if not documents:
-        raise SystemExit("Nenhum documento foi carregado. Verifique os erros acima.")
+        raise SystemExit("No documents were loaded. Check the errors above.")
 
     collection = get_collection()
     for document in documents:
         key = document_key(document)
         chunks = document_chunking([document])
         if not chunks:
-            print(f"Documento vazio ignorado: {key}", flush=True)
+            print(f"Skipping empty document: {key}", flush=True)
             continue
         if document_is_stored(collection, key, len(chunks)):
-            print(f"Documento já armazenado: {key}", flush=True)
+            print(f"Document already stored: {key}", flush=True)
             continue
 
-        print(f"Processando documento {key}: {len(chunks)} chunks.", flush=True)
+        print(f"Processing document {key}: {len(chunks)} chunks.", flush=True)
         embedded_chunks = embbed_chunks(
             chunks,
             on_progress=lambda done, total: print(
-                f"Embeddings gerados: {done}/{total}", flush=True
+                f"Embeddings generated: {done}/{total}", flush=True
             ),
         )
         store_embeddings(collection, key, embedded_chunks)
-        print(f"Documento armazenado: {key}", flush=True)
+        print(f"Document stored: {key}", flush=True)
 
 
 if __name__ == "__main__":
