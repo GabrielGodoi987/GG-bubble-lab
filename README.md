@@ -16,6 +16,62 @@ Question → retrieve passages → Qwen via Ollama → answer + retrieved source
 - **Local services:** Docker Compose runs ChromaDB and Redis. Redis does not store chat sessions.
 - **Evaluation:** A labeled synthetic dataset for retrieval, plus fixtures and a human-review rubric for answers.
 
+## Engineering approach and development status
+
+The project makes retrieval and answer generation separately inspectable:
+retrieval exposes relevance scores and thresholds, while answers cite the
+retrieved passages and explicitly acknowledge missing evidence. Synthetic
+evaluation results are kept separate from claims about real-world quality.
+
+The `main` branch currently ingests Wikipedia documents and searches using the
+original question. Work on PDF ingestion, reranking, and hypothetical-document
+query expansion is available in
+[`feat/hipotetic_search`](https://github.com/GabrielGodoi987/GG-bubble-lab/tree/feat/hipotetic_search).
+The sections below describe that branch's implementation and remaining work.
+
+### Query expansion with a hypothetical document
+
+The expansion helper asks Qwen to write a hypothetical document passage about
+the question, then embeds the generated text with the same BGE-M3 model used for
+the indexed corpus. The intended benefit is to express a short question in the
+terminology and explanatory style of the documents being searched.
+
+The dedicated system prompt requests one English paragraph of approximately
+100–160 words, using academic economics and finance vocabulary while preserving
+the question's meaning. It discourages invented statistics, citations, and
+empirical findings. The current helper provides the question and domain prompt;
+it does not read the corpus to reproduce its exact wording.
+
+```text
+Question → Qwen hypothetical passage → BGE-M3 query vector → ChromaDB candidates
+Original question + candidates → cross-encoder reranking → evidence-based answer
+```
+
+**Implemented on the feature branch:** document generation, embedding output as
+`list[float]`, validation of empty responses, and separate error handling for
+generation and embedding, preserving the original exception. Tests use simulated
+models to verify the flow and failure cases without requiring running services.
+
+**Remaining integration:** connect the generated vector to retrieval. The feature
+branch's answer pipeline still searches with the original question, retrieves up
+to 20 candidates, and reranks up to 8 with
+`cross-encoder/ms-marco-MiniLM-L-6-v2`. The effect of expansion and reranking on
+retrieval quality has not yet been evaluated. The generated passage is a search
+aid; answers and citations must rely on actual retrieved documents.
+
+### PDF ingestion and traceability
+
+The feature branch loads local PDFs by page, cleans whitespace and selected
+recurring boundary lines, and skips pages without extracted text. It preserves
+source and page metadata when creating 500-character chunks with 250-character
+overlap. Boundary cleaning is heuristic; image-only pages require OCR.
+
+Chunk IDs follow `<document_key>:<chunk_index>`, with the key derived from the
+source, page, cleaned content, embedding model, and chunking version. Complete
+pages are skipped on identical reruns, and interrupted writes can be retried.
+Changed content creates new keys; removing outdated records remains a separate
+concern. The local `rag-files/` directory is excluded from Git on that branch.
+
 ## Run locally
 
 **Prerequisites:** Python 3.10+, Node.js 22.12+ (or Node 24 LTS), Docker with Compose, and Ollama. Run the commands from the repository root unless noted.
