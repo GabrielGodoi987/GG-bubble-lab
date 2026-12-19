@@ -25,6 +25,10 @@ dist/
 application/server/backend/system/evals/results/*
 !application/server/backend/system/evals/results/.gitkeep
 
+# Local PDF sources
+/rag-files/
+application/server/backend/system/ingestion/rag-files/
+
 # Local-only learning track and its tests (not published)
 application/server/backend/learning/
 application/server/backend/tests/test_evals.py

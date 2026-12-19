@@ -1,26 +1,73 @@
+import os
+import re
+from collections import Counter, defaultdict
 from collections.abc import Callable
+from pathlib import Path
 
 from core.clients.embeddings import get_embedding_model
-from langchain_community.document_loaders import WikipediaLoader
+from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_core.documents import Document
 
+path = os.path.dirname(
+    os.path.abspath(__file__)
+)  # Get the directory of the current file
 
-# load documents from a data-source which is Wikipedia in this case. The topics are the search queries to be used to retrieve the documents.
-def load_documents(topics: list[str]) -> list[Document]:
-    documents: list[Document] = []
-    for topic in topics:
-        try:
-            document = WikipediaLoader(
-                query=topic,
-                lang="en",
-                load_max_docs=2,
-                doc_content_chars_max=1_000_000,
-            ).load()
-            documents.extend(document)
-        except Exception as e:
-            print(f"Error loading '{topic}': {e}")
+BASE_DIR = Path(__file__).resolve().parent
+PDF_DIR = BASE_DIR.parents[4] / "rag-files"
 
-    return documents
+
+def load_documents() -> list[Document]:
+    loader = PyPDFDirectoryLoader(
+        path=str(PDF_DIR),
+        glob="**/*.pdf",
+        recursive=True,
+        silent_errors=True,
+        mode="page",
+    )
+    return loader.load()
+
+
+def get_documents_content(documents: list[Document]) -> list[Document]:
+    """Clean pages, removing blank pages and recurring boundary lines per PDF.
+
+    Repeated headers/footers are a heuristic: only the first and last lines
+    of multiline pages are considered, across at least three pages and a
+    strict majority of the source's nonempty pages. Image-only pages need OCR
+    before this step. Original documents and metadata are left untouched.
+    """
+    page_number = re.compile(
+        r"(?:\d+|(?:page|página)\s+\d+(?:\s+(?:of|de)\s+\d+)?|\d+\s*/\s*\d+)",
+        re.IGNORECASE,
+    )
+    pages: list[tuple[Document, list[str]]] = []
+    boundaries: dict[str, Counter] = defaultdict(Counter)
+    page_counts: Counter = Counter()
+    for document in documents:
+        lines = [" ".join(line.split()) for line in document.page_content.splitlines()]
+        lines = [line for line in lines if line]
+        source = document.metadata.get("source")
+        pages.append((document, lines))
+        if source and lines:
+            page_counts[source] += 1
+            if len(lines) > 1:
+                boundaries[source].update({lines[0], lines[-1]})
+
+    cleaned: list[Document] = []
+    for document, lines in pages:
+        source = document.metadata.get("source")
+        content_lines = []
+        for index, line in enumerate(lines):
+            if index in (0, len(lines) - 1):
+                if page_number.fullmatch(line):
+                    continue
+                count = boundaries[source][line] if source else 0
+                if count >= 3 and count > page_counts[source] / 2:
+                    continue
+            content_lines.append(line)
+        content = "\n".join(content_lines)
+        if content:
+            cleaned.append(Document(page_content=content, metadata=document.metadata.copy()))
+    return cleaned
 
 
 # Split the document into smaller pieces of text, while preserving the metadata of the original document.

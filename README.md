@@ -7,14 +7,41 @@ Bubble Lab is a local RAG playground for learning about economic bubbles and tes
 ## How it works
 
 ```text
-Configured sources → LangChain ingestion → BGE-M3 embeddings → ChromaDB
-Question → retrieve passages → Qwen via Ollama → answer + retrieved sources
+Local PDFs → page loading and cleaning → chunks → BGE-M3 embeddings → ChromaDB
+Question → retrieve up to 20 passages → rerank up to 8 → Qwen → answer + sources
 ```
 
 - **Backend:** Python, FastAPI, LangChain, ChromaDB and Ollama.
 - **Frontend:** React, TypeScript and Vite.
 - **Local services:** Docker Compose runs ChromaDB and Redis. Redis does not store chat sessions.
 - **Evaluation:** A labeled synthetic dataset for retrieval, plus fixtures and a human-review rubric for answers.
+
+### Query expansion with a hypothetical document
+
+The query expansion helper in `system/retrieval/query_expansion/hipotetic_document.py`
+uses Qwen to turn a question into a hypothetical document passage, then embeds
+that passage with the same BGE-M3 model used for the indexed documents. It returns
+a `list[float]` suitable for a vector-based search. Generation and embedding
+failures raise descriptive exceptions while preserving the original cause.
+
+The dedicated system prompt requests one English paragraph of approximately
+100–160 words, using the academic vocabulary of the economics and finance corpus.
+It preserves the question's intent and discourages invented statistics and
+citations. Reference excerpts, when included in the model input, can guide the
+wording; the current helper supplies only the question and the domain prompt.
+
+The intended expanded retrieval flow is:
+
+```text
+Question → Qwen hypothetical passage → BGE-M3 query vector → ChromaDB candidates
+Original question + candidates → cross-encoder reranking → evidence-based answer
+```
+
+**Integration status:** the helper generates the passage and returns its embedding,
+but the answer pipeline still searches using the original question. Connecting
+the helper requires a retrieval method that accepts the generated vector. The
+hypothetical passage is a search aid; answers and citations must use the actual
+retrieved documents. Its effect on retrieval quality has not yet been evaluated.
 
 ## Run locally
 
@@ -55,7 +82,11 @@ ollama pull bge-m3:latest
 ollama pull qwen2.5:1.5b
 ```
 
-**BGE-M3** embeds documents and questions for retrieval. **Qwen** generates answers from the retrieved passages. These are the defaults in `.env.example`.
+**BGE-M3** embeds documents, questions, and hypothetical passages for retrieval.
+**Qwen** generates hypothetical passages and answers from the retrieved evidence.
+These are the defaults in `.env.example`. Reranking uses
+`cross-encoder/ms-marco-MiniLM-L-6-v2` through `sentence-transformers`; its weights
+are downloaded on first use and then cached locally.
 
 ### 4. Ingest and index documents
 
@@ -65,7 +96,18 @@ With the virtual environment active and ChromaDB and Ollama running:
 (cd application/server/backend && python -m system.ingestion.main)
 ```
 
-This runs the ingestion pipeline: it loads the configured sources, splits the documents into chunks, generates embeddings and stores the chunks and vectors in ChromaDB. Run it before asking the app to search a fresh index.
+Place PDF files in `rag-files/` at the repository root, including subdirectories.
+This directory is ignored by Git. The ingestion pipeline loads each PDF by page,
+normalizes whitespace, removes empty text pages and selected recurring boundary
+lines, and creates chunks of 500 characters with an overlap of 250. Boundary
+cleaning is heuristic; image-only pages require OCR before ingestion.
+
+The pipeline stores chunks, embeddings, source paths, zero-based page numbers,
+and chunk indices in ChromaDB. IDs use `<document_key>:<chunk_index>`, with the
+key derived from the source, page, cleaned text, embedding model, and chunking
+version. Identical reruns skip complete pages; changed pages create new keys and
+do not automatically remove old records. Run ingestion before searching a fresh
+index.
 
 ### 5. Start the web app
 

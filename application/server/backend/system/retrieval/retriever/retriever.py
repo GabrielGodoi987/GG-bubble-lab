@@ -43,14 +43,6 @@ def vector_search(
         score_threshold=score_threshold,
     )
 
-    print("======== Candidates ========")
-    print(
-        "\n".join(
-            f"ID: {document.id} | Score: {score:.6f} | Threshold: {score_threshold:.6f}"
-            for document, score in candidates
-        )
-    )
-
     return [
         document.model_copy(
             update={

@@ -17,7 +17,7 @@ class FixedEmbeddings(Embeddings):
         return [1.0, 0.0]
 
 
-def test_threshold_filters_documents_with_real_chroma(capsys):
+def test_threshold_filters_documents_with_real_chroma():
     client = chromadb.EphemeralClient()
     collection = client.create_collection(f"test_{uuid4().hex}")
     collection.add(ids=["near", "far"], documents=["Relevant", "Unrelated"],
@@ -30,10 +30,7 @@ def test_threshold_filters_documents_with_real_chroma(capsys):
             assert [item.page_content for item in results] == ["Relevant"]
             assert results[0].metadata["relevance_score"] == pytest.approx(1.0)
             assert results[0].metadata["score_threshold"] == 0.70
-            output = capsys.readouterr().out
-            assert "ID: near" in output
-            assert "ID: far" not in output
-            assert "Threshold: 0.700000" in output
+            assert [item.id for item in results] == ["near"]
             collection.delete(ids=["near"])
             assert vector_search("question") == []
     finally:

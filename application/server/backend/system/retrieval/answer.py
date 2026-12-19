@@ -7,6 +7,7 @@ from collections.abc import Callable
 from core.clients.qwen import get_qwen_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from system.retrieval.retriever.re_ranker import rerank
 from system.retrieval.retriever.retriever import vector_search
 
 NO_CONTEXT_ANSWER = (
@@ -49,16 +50,28 @@ def answer_question(
     if not question.strip():
         raise ValueError("The question cannot be empty")
 
-    results = vector_search(question, top_k=3)
+    # Query expansion with hipotetic document
+
+    results = vector_search(question, top_k=20)
+    results = rerank(question, results, top_k=8)
+
     passages = [
         {
             "number": index,
             "source": document.metadata.get("source", "unknown"),
             "text": document.page_content,
+            "score": score,
         }
-        for index, document in enumerate(results, 1)
+        for index, (document, score) in enumerate(results, 1)
         if document.page_content
     ]
+
+    print("Retrieved passages: ", flush=True)
+    for passage in passages:
+        print(
+            f"[{passage['number']}] {passage['source']} (score: {passage['score']:.4f})"
+        )
+
     if not passages:
         return random.choice(NO_CONTEXT_ANSWER)
 
@@ -70,8 +83,10 @@ def answer_question(
             )
         ),
     ]
+
     print("Generating response with Ollama...", flush=True)
     model = get_qwen_model()
+
     if on_token is not None:
         parts = []
         for chunk in model.stream(messages):
@@ -87,4 +102,5 @@ def answer_question(
     sources = "\n".join(
         f"[{passage['number']}] {passage['source']}" for passage in passages
     )
+
     return f"{content.strip()}\n\nRetrieved sources:\n{sources}"

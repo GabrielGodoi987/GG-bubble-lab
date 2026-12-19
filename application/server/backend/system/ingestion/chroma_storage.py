@@ -9,13 +9,13 @@ from core.clients.chroma import get_chroma_client
 from core.config import get_settings
 
 COLLECTION_NAME = "bubble_lab_documents"
-CHUNKING_VERSION = "chars-1000-overlap-500-v1"
+CHUNKING_VERSION = "chars-500-overlap-250-v2"
 
 
 def document_key(document: Document) -> str:
     """Identify a source, its content and the embedding configuration."""
     payload = json.dumps(
-        [document.metadata.get("source", ""), document.page_content,
+        [document.metadata.get("source", ""), document.metadata.get("page"), document.page_content,
          get_settings().embedding_model, CHUNKING_VERSION],
         ensure_ascii=False,
         separators=(",", ":"),
@@ -55,6 +55,7 @@ def store_embeddings(collection, key: str, embedded_chunks: list[tuple[Document,
                 for k, v in document.metadata.items() if v is not None
             }
             values["document_key"] = key
+            values["chunk_index"] = start + len(metadata)
             metadata.append(values)
         collection.upsert(
             ids=ids[start : start + len(batch)],

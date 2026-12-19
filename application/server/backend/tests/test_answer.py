@@ -13,9 +13,11 @@ def test_answer_uses_retrieved_passages_and_question():
     model = Mock()
     model.invoke.return_value.content = "Prices may rise [1]."
     with patch("system.retrieval.answer.vector_search", return_value=result) as search, \
+         patch("system.retrieval.answer.rerank", return_value=[(result[0], 0.9)]) as rank, \
          patch("system.retrieval.answer.get_qwen_model", return_value=model):
         assert answer_question("What is a bubble?") == "Prices may rise [1].\n\nRetrieved sources:\n[1] https://example.org"
-    search.assert_called_once_with("What is a bubble?", top_k=3)
+    search.assert_called_once_with("What is a bubble?", top_k=20)
+    rank.assert_called_once_with("What is a bubble?", result, top_k=8)
     messages = model.invoke.call_args.args[0]
     payload = json.loads(messages[1].content)
     assert payload["question"] == "What is a bubble?"
@@ -45,6 +47,7 @@ def test_streamed_answer_is_assembled_and_emitted():
     model.stream.return_value = [Mock(content="Supported "), Mock(content="answer [1].")]
     callback = Mock()
     with patch("system.retrieval.answer.vector_search", return_value=[Document(page_content="Evidence")]), \
+         patch("system.retrieval.answer.rerank", return_value=[(Document(page_content="Evidence"), 0.9)]), \
          patch("system.retrieval.answer.get_qwen_model", return_value=model):
         answer = answer_question("Question?", on_token=callback)
     assert answer.startswith("Supported answer [1].")

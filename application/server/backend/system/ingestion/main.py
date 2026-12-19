@@ -9,17 +9,20 @@ from system.ingestion.chroma_storage import (
 from system.ingestion.data_ingestion_pipeline import (
     document_chunking,
     embbed_chunks,
+    get_documents_content,
     load_documents,
 )
-
-TOPICS = ["Economic bubble", "Tulip mania", "Dot-com bubble"]
 
 
 def main() -> None:
     print("Loading documents...", flush=True)
-    documents = load_documents(TOPICS)
+    documents = load_documents()
     if not documents:
         raise SystemExit("No documents were loaded. Check the errors above.")
+
+    documents = get_documents_content(documents)
+    if not documents:
+        raise SystemExit("No text remains after cleaning. Image-only PDFs require OCR.")
 
     collection = get_collection()
     for document in documents:
