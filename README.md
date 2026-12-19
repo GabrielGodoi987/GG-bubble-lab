@@ -16,6 +16,30 @@ Question → retrieve passages → Qwen via Ollama → answer + retrieved source
 - **Local services:** Docker Compose runs ChromaDB and Redis. Redis does not store chat sessions.
 - **Evaluation:** A labeled synthetic dataset for retrieval, plus fixtures and a human-review rubric for answers.
 
+## Explore the implementation: `feat/hipotetic_search`
+
+This development branch extends the project with PDF ingestion, semantic query
+expansion through a hypothetical document, and cross-encoder reranking. The goal
+is to investigate whether a question expressed in the corpus's vocabulary can
+retrieve more useful evidence before the final answer is generated.
+
+Use the links below to review the actual implementation directly from this README:
+
+| Component | What it does | Read the code |
+| --- | --- | --- |
+| Hypothetical document expansion | Uses a dedicated Qwen prompt to generate an economics passage, embeds it with BGE-M3, and returns a vector. Validates responses and preserves the causes of model failures. | [Prompt and expansion function](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/system/retrieval/query_expansion/hipotetic_document.py) |
+| Candidate reranking | Scores question–passage pairs with `cross-encoder/ms-marco-MiniLM-L-6-v2`, sorts by relevance, and returns the highest-scoring documents. Model loading is deferred until needed. | [Reranker](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/system/retrieval/retriever/re_ranker.py) |
+| Answer pipeline | Retrieves up to 20 candidates and reranks up to 8 before constructing the evidence passed to Qwen. | [Answer composition](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/system/retrieval/answer.py) |
+| PDF processing | Loads individual pages, cleans text, removes selected recurring boundary lines, and creates overlapping chunks while preserving source metadata. | [Ingestion pipeline](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/system/ingestion/data_ingestion_pipeline.py) |
+| Storage and traceability | Builds deterministic IDs from source, page, content, model, and chunking version. Stores chunk indices and supports retrying incomplete writes. | [ChromaDB storage](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/system/ingestion/chroma_storage.py) |
+| Verification | Checks prompt construction, embedding output, failure handling, reranking order, and empty candidate handling with simulated models. | [Expansion tests](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/tests/test_query_expansion.py) · [Reranking tests](https://github.com/GabrielGodoi987/GG-bubble-lab/blob/feat/hipotetic_search/application/server/backend/tests/test_reranker.py) |
+
+**Published branch status:** the expansion helper generates a query vector, but
+connecting that vector to the answer pipeline is still pending. The published
+pipeline searches with the original question before reranking. Retrieval quality
+improvements are an experiment to evaluate, not an established result.
+[Browse the full branch](https://github.com/GabrielGodoi987/GG-bubble-lab/tree/feat/hipotetic_search).
+
 ## Engineering approach and development status
 
 The project makes retrieval and answer generation separately inspectable:
