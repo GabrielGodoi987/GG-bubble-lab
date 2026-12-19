@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -6,7 +6,7 @@ import { Brand } from '@/components/chat/brand'
 import { ChatSidebar } from '@/components/chat/chat-sidebar'
 import { ChatMessage } from '@/components/chat/chat-message'
 import { ChatComposer } from '@/components/chat/chat-composer'
-import { sendChatMessage } from '@/api/chat'
+import { streamChatMessage } from '@/api/chat'
 import type { Conversation, Message } from '@/types/chat'
 
 function App() {
@@ -17,6 +17,9 @@ function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const messagesEnd = useRef<HTMLDivElement>(null)
   const active = conversations.find((conversation) => conversation.id === activeId)!
+  const scrollToLatest = useCallback(() => {
+    messagesEnd.current?.scrollIntoView({ block: 'end' })
+  }, [])
 
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ block: 'end' })
@@ -41,7 +44,8 @@ function App() {
     const assistantMessage: Message = {
       id: assistantId,
       role: 'assistant',
-      content: 'Searching the corpus…',
+      content: '',
+      streaming: true,
     }
 
     setPendingIds((current) => [...current, conversationId])
@@ -52,13 +56,22 @@ function App() {
     }))
 
     try {
-      const response = await sendChatMessage(content)
+      const response = await streamChatMessage(content, (text) => {
+        setConversations((current) => current.map((conversation) => conversation.id !== conversationId ? conversation : {
+          ...conversation,
+          messages: conversation.messages.map((message) => message.id !== assistantId ? message : {
+            ...message,
+            content: message.content + text,
+          }),
+        }))
+      })
       const timestamp = new Date().toISOString()
       setConversations((current) => current.map((conversation) => conversation.id !== conversationId ? conversation : {
         ...conversation,
         messages: conversation.messages.map((message) => message.id !== assistantId ? message : {
           ...message,
           content: response.answer,
+          streaming: false,
           timestamp,
         }),
       }))
@@ -69,7 +82,8 @@ function App() {
         ...conversation,
         messages: conversation.messages.map((item) => item.id !== assistantId ? item : {
           ...item,
-          content: message,
+          error: message,
+          streaming: false,
           timestamp,
         }),
       }))
@@ -112,7 +126,7 @@ function App() {
             </div>
           ) : (
             <div role="log" aria-label="Conversation messages" aria-live="polite" className="flex flex-col gap-5 md:gap-7">
-              {active.messages.map((message) => <ChatMessage key={message.id} message={message} />)}
+              {active.messages.map((message, index) => <ChatMessage key={message.id} message={message} onReveal={index === active.messages.length - 1 ? scrollToLatest : undefined} />)}
             </div>
           )}
           <div ref={messagesEnd} />

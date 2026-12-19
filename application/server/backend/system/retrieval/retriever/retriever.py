@@ -27,7 +27,7 @@ def get_vectorstore() -> Chroma:
 
 
 def vector_search(
-    question: str, top_k: int = 3, *, score_threshold: float = 0.5
+    question: str, top_k: int = 3, *, score_threshold: float = 0.6
 ) -> list[Document]:
     """Return up to top_k passages passing a collection-specific relevance cutoff."""
     if not question.strip():
@@ -41,6 +41,16 @@ def vector_search(
         question,
         k=top_k,
         score_threshold=score_threshold,
+    )
+
+    print(candidates)
+
+    print("======== Candidates ========")
+    print(
+        "\n".join(
+            f"ID: {document.id} | Score: {score:.6f} | Threshold: {score_threshold:.6f}"
+            for document, score in candidates
+        )
     )
 
     return [

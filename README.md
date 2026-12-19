@@ -8,7 +8,8 @@ Bubble Lab is a local RAG playground for learning about economic bubbles and tes
 
 ```text
 Local PDFs → page loading and cleaning → chunks → BGE-M3 embeddings → ChromaDB
-Question → retrieve up to 20 passages → rerank up to 8 → Qwen → answer + sources
+Question → hypothetical passage → retrieve up to 20 passages → rerank up to 5
+Selected passages → Qwen → streamed answer + sources
 ```
 
 - **Backend:** Python, FastAPI, LangChain, ChromaDB and Ollama.
@@ -19,10 +20,11 @@ Question → retrieve up to 20 passages → rerank up to 8 → Qwen → answer +
 ### Query expansion with a hypothetical document
 
 The query expansion helper in `system/retrieval/query_expansion/hipotetic_document.py`
-uses Qwen to turn a question into a hypothetical document passage, then embeds
-that passage with the same BGE-M3 model used for the indexed documents. It returns
-a `list[float]` suitable for a vector-based search. Generation and embedding
-failures raise descriptive exceptions while preserving the original cause.
+uses Qwen to turn a question into a hypothetical document passage and returns
+the generated text as a `str`. The answer pipeline passes this expanded text to
+the vector store, which embeds it with the same BGE-M3 model used for the indexed
+documents. Generation failures raise descriptive exceptions while preserving
+the original cause.
 
 The dedicated system prompt requests one English paragraph of approximately
 100–160 words, using the academic vocabulary of the economics and finance corpus.
@@ -30,18 +32,27 @@ It preserves the question's intent and discourages invented statistics and
 citations. Reference excerpts, when included in the model input, can guide the
 wording; the current helper supplies only the question and the domain prompt.
 
-The intended expanded retrieval flow is:
+The expanded retrieval flow is:
 
 ```text
 Question → Qwen hypothetical passage → BGE-M3 query vector → ChromaDB candidates
 Original question + candidates → cross-encoder reranking → evidence-based answer
 ```
 
-**Integration status:** the helper generates the passage and returns its embedding,
-but the answer pipeline still searches using the original question. Connecting
-the helper requires a retrieval method that accepts the generated vector. The
-hypothetical passage is a search aid; answers and citations must use the actual
-retrieved documents. Its effect on retrieval quality has not yet been evaluated.
+**Integration status:** expansion is connected to the answer pipeline. Retrieval
+uses the generated passage and a default relevance threshold of 0.6; reranking
+compares the original question with the retrieved candidates and selects up to
+5 passages for the final answer. The hypothetical passage is a search aid;
+answers and citations must use the actual retrieved documents. Its effect on
+retrieval quality has not yet been evaluated.
+
+### Streaming responses
+
+The frontend consumes `POST /api/v1/chat/stream` as newline-delimited JSON events.
+Generated tokens appear progressively with a typing cursor; the final event
+includes the complete answer and sources. A failure preserves the partial answer
+and displays an error. The interface respects reduced-motion preferences, and
+the existing non-streaming chat endpoint remains available.
 
 ## Run locally
 

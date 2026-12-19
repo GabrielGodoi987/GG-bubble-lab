@@ -4,6 +4,8 @@ export type Message = {
   content: string
   timestamp?: string
   source?: string
+  streaming?: boolean
+  error?: string
 }
 
 export type Conversation = {

@@ -7,6 +7,9 @@ from collections.abc import Callable
 from core.clients.qwen import get_qwen_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from system.retrieval.query_expansion.hipotetic_document import (
+    hipotetic_document_query_expansion,
+)
 from system.retrieval.retriever.re_ranker import rerank
 from system.retrieval.retriever.retriever import vector_search
 
@@ -51,9 +54,10 @@ def answer_question(
         raise ValueError("The question cannot be empty")
 
     # Query expansion with hipotetic document
+    hipotetic_query_expansion_result = hipotetic_document_query_expansion(question)
 
-    results = vector_search(question, top_k=20)
-    results = rerank(question, results, top_k=8)
+    results = vector_search(hipotetic_query_expansion_result, top_k=20)
+    results = rerank(question, results, top_k=5)
 
     passages = [
         {
@@ -65,12 +69,6 @@ def answer_question(
         for index, (document, score) in enumerate(results, 1)
         if document.page_content
     ]
-
-    print("Retrieved passages: ", flush=True)
-    for passage in passages:
-        print(
-            f"[{passage['number']}] {passage['source']} (score: {passage['score']:.4f})"
-        )
 
     if not passages:
         return random.choice(NO_CONTEXT_ANSWER)

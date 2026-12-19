@@ -57,3 +57,49 @@ export function apiPost<T>(
     signal,
   )
 }
+
+export async function apiPostStream(
+  path: string,
+  body: unknown,
+  onEvent: (event: unknown) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const timeout = AbortSignal.timeout(POST_TIMEOUT_MS)
+  const controller = new AbortController()
+  const combined = AbortSignal.any([controller.signal, timeout, ...(signal ? [signal] : [])])
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+      body: JSON.stringify(body),
+      signal: combined,
+    })
+    if (!response.ok) throw new Error(`The API returned HTTP ${response.status}`)
+    if (!response.body) throw new Error('The API did not provide a response stream.')
+    reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    while (true) {
+      const { value, done } = await reader.read()
+      buffer += decoder.decode(value, { stream: !done })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() ?? ''
+      for (const line of lines) {
+        if (line.trim()) onEvent(JSON.parse(line))
+      }
+      if (done) {
+        if (buffer.trim()) onEvent(JSON.parse(buffer))
+        break
+      }
+    }
+  } catch (error) {
+    if (timeout.aborted && !signal?.aborted) {
+      throw new Error('The request timed out. Please try again.')
+    }
+    throw error
+  } finally {
+    controller.abort()
+    reader?.releaseLock()
+  }
+}

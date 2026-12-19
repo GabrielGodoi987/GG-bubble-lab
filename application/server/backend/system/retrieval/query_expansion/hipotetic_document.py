@@ -1,4 +1,3 @@
-from core.clients.embeddings import get_embedding_model
 from core.clients.qwen import get_qwen_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -46,15 +45,15 @@ citations, introductory remarks, or commentary about the generation process.
 """.strip()
 
 
-def hipotetic_document_query_expansion(question: str) -> list[float]:
+def hipotetic_document_query_expansion(question: str) -> str:
     """
-    Generate a hypothetical document and return its embedding for retrieval.
+    Generate a hypothetical document for the vector store to embed and retrieve.
 
     Args:
         question (str): The original question.
 
     Returns:
-        list[float]: The embedding of the generated document.
+        str: The generated document text used as the expanded search query.
     """
 
     if not question.strip():
@@ -75,18 +74,9 @@ def hipotetic_document_query_expansion(question: str) -> list[float]:
             raise ValueError(
                 "The language model returned an empty or unsupported response"
             )
+
+        return content.strip()
     except Exception as error:
         raise RuntimeError(
             "Failed to generate the hypothetical document with Ollama"
-        ) from error
-
-    print("Generating hypothetical document embedding with Ollama...", flush=True)
-    try:
-        embeddings = get_embedding_model().embed_documents([content.strip()])
-        if len(embeddings) != 1 or not embeddings[0]:
-            raise ValueError("The embedding model returned an empty or unexpected response")
-        return [float(value) for value in embeddings[0]]
-    except Exception as error:
-        raise RuntimeError(
-            "Failed to embed the hypothetical document with Ollama"
         ) from error
